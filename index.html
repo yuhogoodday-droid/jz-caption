@@ -38,7 +38,7 @@ button{cursor:pointer}
 .feed{position:relative;display:flex;flex-direction:column;max-width:1240px;margin:0 auto;gap:22px}
 .spacer{flex:none;height:0}
 .jumpwrap{position:sticky;bottom:0;height:0;display:flex;justify-content:flex-end;max-width:1240px;margin:0 auto}
-.jump{transform:translateY(-60px);min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #d6d2c8;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12);font-size:15px}
+.jump{transform:translateY(calc(16vh - 64px));min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #d6d2c8;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12);font-size:15px}
 .ja{font-family:"Noto Sans JP",sans-serif;color:var(--ja);font-size:clamp(14px,calc(var(--zs)*.4),26px);line-height:1.45}
 .zh{font-weight:700;font-size:clamp(22px,var(--zs),9vw);line-height:1.35;color:var(--ink);transition:color .25s}
 .zh.pre{color:var(--pre)}
@@ -164,11 +164,11 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)');
 stage.addEventListener('scroll',()=>{if(Date.now()-userAt<900){follow=stage.scrollTop+stage.clientHeight>=stage.scrollHeight-48;jump.hidden=follow}});
 jump.onclick=()=>{follow=true;jump.hidden=true};
 function layout(){
+  // the feed keeps the tallest height it has had, so a line moving from the live row into the list never pulls the page back
   const h=spacer.offsetTop;
-  if(h>maxH)maxH=h;
-  spacer.style.height=(maxH-h)+'px';
+  if(h>maxH){maxH=h;feed.style.minHeight=maxH+'px'}
 }
-function relayout(){maxH=0;spacer.style.height='0px';layout()}
+function relayout(){maxH=0;feed.style.minHeight='';layout()}
 function tick(){
   const goal=stage.scrollHeight-stage.clientHeight;
   if(follow&&Date.now()-userAt>900&&stage.scrollTop<goal-1){
