@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="日中同传">
+<meta name="theme-color" content="#0b0d10">
+<title>日译中同声字幕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, quick, a working tool used live in a meeting
+   IDEA: theatre surtitle board / broadcast caption screen
+   PICTURE: the caption stage itself, big Chinese lines rising from the bottom
+   COLOUR and TYPE: black stage, warm white captions, vermilion live light; Noto Sans SC / JP
+   LAYOUT: top bar with one big start button, stage fills the screen, controls in one row below */
+:root{color-scheme:dark;--bg:#0b0d10;--panel:#14171c;--line:#252a32;--ink:#f5f1e8;--dim:#7f8793;--ja:#aab2bd;--red:#ff4a30;--ok:#37c983;--zs:46px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #ffb199;outline-offset:2px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px max(3vw,14px);border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-weight:700;font-size:20px;letter-spacing:.02em;margin-right:auto}
+.brand small{font-weight:500;color:var(--dim);font-size:14px;margin-left:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#444b55}
+.on .dot{background:var(--red);box-shadow:0 0 0 0 rgba(255,74,48,.6);animation:pulse 1.4s infinite}
+.on{color:var(--ink)}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,74,48,0)}100%{box-shadow:0 0 0 0 rgba(255,74,48,0)}}
+#go{min-height:48px;padding:0 26px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:17px}
+#go.stop{background:#2a2f37;color:var(--ink);border:1px solid #3a414b}
+#go:disabled{opacity:.5;cursor:default}
+.stage{overflow-y:auto;padding:24px max(5vw,16px) 12px;scroll-behavior:smooth}
+.feed{display:flex;flex-direction:column;justify-content:flex-end;min-height:100%;max-width:1240px;margin:0 auto;gap:22px}
+.seg{transition:opacity .3s}
+.seg.old{opacity:.42}
+.ja{font-family:"Noto Sans JP",sans-serif;color:var(--ja);font-size:clamp(14px,calc(var(--zs)*.4),26px);line-height:1.45}
+.zh{font-weight:700;font-size:clamp(22px,var(--zs),9vw);line-height:1.3;text-wrap:pretty}
+.zh.pre{color:var(--dim);font-weight:500}
+.meta{font-size:13px;color:var(--dim);min-height:0}
+.meta.err{color:#ff9a8a}
+.hideja .ja{display:none}
+.live .ja::after{content:"";display:inline-block;width:.5em;height:1em;margin-left:3px;vertical-align:-2px;background:var(--red);animation:blink 1s steps(2) infinite}
+.live:not(.has) {display:none}
+@keyframes blink{50%{opacity:0}}
+.empty{margin:auto 0;max-width:640px;color:var(--dim);font-size:17px;padding:8vh 0}
+.empty b{display:block;color:var(--ink);font-size:clamp(26px,4vw,40px);line-height:1.2;margin-bottom:14px;text-wrap:balance}
+.empty ol{padding-left:1.3em;margin:0}.empty li{margin:6px 0}
+.note{max-width:1240px;margin:0 auto 6px;font-size:14px;color:#ffc2b6}
+.note:empty{display:none}
+.bar{border-top:1px solid var(--line);background:var(--panel);padding:10px max(3vw,14px)}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.row label{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--ja);min-height:44px}
+input[type=range]{width:130px;accent-color:var(--red)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #39404a;background:#1d2127;font-size:15px}
+.btn:hover{background:#262b33}
+.sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--ja);font-size:15px;min-height:36px;display:flex;align-items:center}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;padding:8px 0 4px}
+.tools p{margin:0 0 6px;font-size:13px;color:var(--dim)}
+textarea,input[type=text]{width:100%;font-size:16px;background:#0f1216;border:1px solid #333a44;border-radius:10px;padding:10px 12px}
+textarea{min-height:76px;resize:vertical}
+.typed{display:flex;gap:8px}.typed input{flex:1}
+@media(max-width:600px){.brand small{display:none}.top{gap:10px}#go{flex:1}.sp{margin-left:0}.stage{padding-top:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.setup{max-width:640px;margin:auto 0;padding:6vh 0;display:grid;gap:14px}
+.setup h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.2;text-wrap:balance}
+.setup p{margin:0;color:var(--dim)}
+.setup .field{display:grid;gap:6px}
+.setup .field span{font-size:14px;color:var(--ja)}
+.models{display:flex;gap:10px;flex-wrap:wrap}
+.models label{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:0 14px;border:1px solid #39404a;border-radius:10px;background:#1d2127;font-size:15px}
+.models input{accent-color:var(--red);width:18px;height:18px}
+.go2{min-height:48px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:17px}
+.small{font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">日译中 · 同声字幕<small>手机 / iPad 版</small></div>
+  <span class="pill" id="pill"><span class="dot"></span><span id="pillTxt">待命</span></span>
+  <button id="go" disabled>开始同传</button>
+</header>
+<main class="stage" id="stage">
+  <div class="feed" id="feed">
+    <div class="setup" id="setup">
+      <h1>先放入你的 Claude API 密钥</h1>
+      <p>密钥只保存在这台设备的浏览器里，不会上传到别处。翻译按用量计费，从你的 Claude Console 账户扣。</p>
+      <div class="field"><span>API 密钥（sk-ant- 开头）</span><input type="password" id="key" autocomplete="off" placeholder="sk-ant-..."></div>
+      <div class="field"><span>翻译模型</span>
+        <div class="models">
+          <label><input type="radio" name="model" value="claude-haiku-5-5" checked> 最快（Haiku 5.5）</label>
+          <label><input type="radio" name="model" value="claude-opus-5-5"> 最准（Opus 5.5，较慢较贵）</label>
+        </div></div>
+      <button class="go2" id="saveKey">保存并开始使用</button>
+      <p class="small">用 iPhone / iPad 的 Safari 打开。点分享 → 添加到主屏幕，就能像 App 一样从桌面打开。</p>
+    </div>
+    <div class="empty" id="empty" hidden><b>点「开始同传」，让麦克风听到日语</b>
+      <ol><li>第一次会问是否允许使用麦克风，点允许。</li>
+      <li>日语以小字实时出现，下方大字是中文译文。</li>
+      <li>会议时把手机或 iPad 放在发言的人或扬声器旁边。</li></ol></div>
+    <div class="seg live" id="live"><div class="ja"></div><div class="zh pre"></div></div>
+  </div>
+</main>
+<footer class="bar">
+  <div class="note" id="note"></div>
+  <div class="row">
+    <label>字号 <input type="range" id="size" min="22" max="90" step="2" value="40"></label>
+    <label><input type="checkbox" id="showJa" checked> 显示日语</label>
+    <label><input type="checkbox" id="fast" checked> 抢先翻译</label>
+    <div class="sp">
+      <button class="btn" id="copy">复制全文</button>
+      <button class="btn" id="clear">清空</button>
+      <button class="btn" id="settings">设置</button>
+    </div>
+  </div>
+  <details>
+    <summary>专有名词 · 手动输入测试</summary>
+    <div class="tools">
+      <div><p>人名、公司名，每行一条，翻译时照用。例：トヨタ = 丰田</p>
+        <textarea id="gloss" placeholder="ディービーコンサルティング = DB Consulting"></textarea></div>
+      <div><p>粘贴一句日语试翻译。</p>
+        <form class="typed" id="typed"><input type="text" id="typedIn" placeholder="本日はお忙しいところありがとうございます"><button class="btn">翻译</button></form></div>
+    </div>
+  </details>
+</footer>
+<script type="module">
+import Anthropic from "https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.13.0/+esm";
+const $=s=>document.getElementById(s);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const feed=$('feed'),stage=$('stage'),btn=$('go'),pill=$('pill'),pillTxt=$('pillTxt'),note=$('note'),liveEl=$('live'),empty=$('empty'),setup=$('setup');
+const size=$('size'),showJa=$('showJa'),fast=$('fast'),gloss=$('gloss');
+const S={segs:[],live:{ja:'',zh:''},client:null,model:'claude-haiku-5-5',pvPause:0};
+let stick=true;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+let saved={};try{saved=JSON.parse(LS.get('jz-m-set','{}'))}catch(e){}
+if(saved.size)size.value=saved.size;
+if(saved.showJa===false)showJa.checked=false;
+if(saved.fast===false)fast.checked=false;
+if(saved.gloss)gloss.value=saved.gloss;
+if(saved.model){S.model=saved.model;const r=document.querySelector(`input[name=model][value="${saved.model}"]`);if(r)r.checked=true}
+function save(){LS.set('jz-m-set',JSON.stringify({size:+size.value,showJa:showJa.checked,fast:fast.checked,gloss:gloss.value,model:S.model}))}
+function applyView(){document.documentElement.style.setProperty('--zs',size.value+'px');feed.classList.toggle('hideja',!showJa.checked)}
+applyView();
+size.oninput=()=>{applyView();save();scroll()};
+showJa.onchange=()=>{applyView();save()};
+fast.onchange=save;gloss.onchange=save;
+const say=t=>{note.textContent=t||''};
+function status(t,on){pillTxt.textContent=t;pill.classList.toggle('on',!!on)}
+stage.addEventListener('scroll',()=>{stick=stage.scrollTop+stage.clientHeight>=stage.scrollHeight-60});
+function scroll(){if(stick)stage.scrollTop=stage.scrollHeight}
+
+// ---- key setup
+function makeClient(k){S.client=new Anthropic({apiKey:k,dangerouslyAllowBrowser:true,maxRetries:1})}
+function showSetup(on){setup.hidden=!on;empty.hidden=on||S.segs.length>0;btn.disabled=on||!SR}
+const storedKey=LS.get('jz-m-key','');
+if(storedKey){makeClient(storedKey);showSetup(false)}else showSetup(true);
+$('saveKey').onclick=()=>{
+  const k=$('key').value.trim();
+  const m=document.querySelector('input[name=model]:checked');S.model=m?m.value:S.model;save();
+  if(!k&&!S.client){say('请先粘贴 API 密钥。');return}
+  if(k){if(!k.startsWith('sk-ant-')){say('密钥应以 sk-ant- 开头，请再检查一下。');return}LS.set('jz-m-key',k);makeClient(k);$('key').value=''}
+  say('');showSetup(false);
+};
+$('settings').onclick=()=>{showSetup(setup.hidden);if(!setup.hidden)$('key').placeholder=S.client?'已保存（留空则不变）':'sk-ant-...'};
+
+// ---- captions
+function paint(seg){
+  const [ja,zh,meta]=seg.el.children;
+  ja.textContent=seg.ja;
+  zh.textContent=seg.zh||(seg.state==='wait'?'…':'');
+  zh.classList.toggle('pre',seg.state==='wait');
+  meta.className='meta'+(seg.state==='err'?' err':'');
+  meta.textContent=seg.state==='err'?seg.msg:'';
+}
+function paintLive(){
+  liveEl.children[0].textContent=S.live.ja;
+  liveEl.children[1].textContent=S.live.zh;
+  liveEl.classList.toggle('has',!!S.live.ja);
+  if(S.live.ja){empty.hidden=true}
+  scroll();
+}
+function addSeg(ja){
+  empty.hidden=true;
+  const seg={ja,zh:'',state:'wait'};
+  const el=document.createElement('div');el.className='seg';
+  el.innerHTML='<div class="ja"></div><div class="zh"></div><div class="meta"></div>';
+  seg.el=el;feed.insertBefore(el,liveEl);S.segs.push(seg);
+  const shown=[...feed.querySelectorAll('.seg:not(.live)')];
+  shown.forEach((e,i)=>e.classList.toggle('old',i<shown.length-2));
+  if(shown.length>80)shown[0].remove();
+  return seg;
+}
+const RULES=`你是会议同声传译。把【待译】里的日语口语译成自然、简洁的简体中文字幕。
+只输出中文译文本身，不要引号、解释、拼音或日语原文。
+这是语音识别的结果，可能有错字或句子没说完：按上下文合理理解，没说完的句子就照已有部分翻译。
+敬语译成得体的中文即可，不必逐字直译。`;
+function userText(ja,seg){
+  const g=gloss.value.trim();
+  const before=S.segs.filter(x=>x!==seg&&x.state==='done').slice(-3).map(x=>`日：${x.ja}\n中：${x.zh}`).join('\n');
+  return (g?`专有名词对照（务必照用）：\n${g.slice(0,2000)}\n\n`:'')+(before?`前文（只作参考，不要再翻译）：\n${before}\n\n`:'')+`【待译】${ja}`;
+}
+function errText(e){
+  const st=e&&e.status;
+  if(st===401){showSetup(true);return 'API 密钥不对或已失效，请在「设置」里重新粘贴。'}
+  if(st===429){S.pvPause=Date.now()+20000;return '请求太密或额度用完，稍等一会儿。'}
+  if(st===400&&/credit|balance/i.test(String(e.message)))return 'Claude Console 账户余额不足。';
+  if(st>=500)return 'Claude 服务暂时繁忙，稍后再试。';
+  return '翻译失败，网络可能不稳。';
+}
+// one streaming call; onText gets the whole text so far
+async function ask(ja,seg,onText,signal){
+  const opus=S.model==='claude-opus-5-5';
+  const params={model:S.model,max_tokens:600,system:RULES,messages:[{role:'user',content:userText(ja,seg)}],output_config:{effort:'low'}};
+  if(!opus)params.thinking={type:'disabled'};
+  const stream=opus
+    ?S.client.beta.messages.stream({...params,betas:['server-side-fallback-2026-07-01'],fallbacks:'default'},{signal})
+    :S.client.messages.stream(params,{signal});
+  stream.on('text',(d,snap)=>onText(snap));
+  const msg=await stream.finalMessage();
+  if(msg.stop_reason==='refusal')throw {refused:true};
+  return msg.content.filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+}
+async function translate(seg){
+  paint(seg);scroll();
+  if(!S.client){seg.state='err';seg.msg='还没放入 API 密钥';paint(seg);showSetup(true);return}
+  try{
+    seg.zh=await ask(seg.ja,seg,t=>{seg.zh=t;seg.state='stream';paint(seg);scroll()});
+    seg.state='done';
+  }catch(e){
+    if(e&&e.refused){seg.state='err';seg.msg='这一句没能翻译。'}
+    else{const m=errText(e);if(seg.zh){seg.state='done'}else{seg.state='err';seg.msg=m}say(m)}
+  }
+  paint(seg);scroll();
+}
+// 抢先翻译: at most one in flight
+let pv=null,pvFor='',pvTimer=0;
+function wantPreview(){
+  clearTimeout(pvTimer);
+  if(!fast.checked||!S.client||Date.now()<S.pvPause)return;
+  const t=S.live.ja.trim();
+  if(t.length<5||t===pvFor||pv)return;
+  if(t.length-pvFor.length>=6||!pvFor)preview(t);
+  else pvTimer=setTimeout(()=>{if(!pv&&S.live.ja.trim()===t)preview(t)},350);
+}
+async function preview(t){
+  const ctl=new AbortController();pv=ctl;pvFor=t;
+  try{const z=await ask(t,null,x=>{if(!ctl.signal.aborted){S.live.zh=x;paintLive()}},ctl.signal);if(!ctl.signal.aborted){S.live.zh=z;paintLive()}}
+  catch(e){if(!ctl.signal.aborted&&!(e&&e.refused))errText(e)}
+  if(pv===ctl){pv=null;wantPreview()}
+}
+function onFinal(text){
+  const t=(text||'').trim();
+  if(!t)return;
+  if(pv){pv.abort();pv=null}
+  clearTimeout(pvTimer);
+  const seg=addSeg(t);
+  if(S.live.zh&&pvFor&&t.startsWith(pvFor.slice(0,4)))seg.zh=S.live.zh;
+  S.live={ja:'',zh:''};pvFor='';paintLive();
+  translate(seg);
+}
+
+// ---- speech (Safari / Chrome built-in recognition)
+let rec=null,want=false,done=[],lastT=[],quiet=0,lock=null;
+if(!SR){btn.disabled=true;status('不能听写');say('这个浏览器不支持语音识别。iPhone / iPad 请用 Safari，电脑请用 Chrome。')}
+function commitPending(){
+  // Safari often never marks a phrase final: after a short pause, treat what was heard as one phrase
+  let txt='';
+  for(let i=0;i<lastT.length;i++){if(lastT[i]==null)continue;const a=done[i]||0;txt+=lastT[i].slice(a);done[i]=lastT[i].length}
+  onFinal(txt);
+}
+function startRec(){
+  rec=new SR();rec.lang='ja-JP';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+  done=[];lastT=[];
+  rec.onstart=()=>{status('正在听',true);say('')};
+  rec.onresult=e=>{
+    let pending='';
+    for(let i=0;i<e.results.length;i++){
+      const r=e.results[i],t=r[0].transcript,a=done[i]||0;
+      if(r.isFinal){if(lastT[i]!==null){lastT[i]=null;done[i]=t.length;const rest=t.slice(a);if(rest.trim())onFinal(rest)}}
+      else{lastT[i]=t;if(t.length>a)pending+=t.slice(a)}
+    }
+    S.live.ja=pending;if(!pending)S.live.zh='';paintLive();wantPreview();
+    clearTimeout(quiet);if(pending.trim())quiet=setTimeout(commitPending,1100);
+  };
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;say('麦克风没有被允许。iPhone 请到「设置 → Safari → 麦克风」打开，再刷新页面。')}
+    else if(e.error==='language-not-supported'){want=false;say('这台设备的听写不支持日语，请在系统设置里添加日语键盘或听写语言。')}
+  };
+  rec.onend=()=>{
+    clearTimeout(quiet);if(S.live.ja.trim())commitPending();
+    if(want){try{startRec();return}catch(e){}}
+    want=false;setBtn();status('待命');releaseLock();
+  };
+  rec.start();
+}
+function setBtn(){btn.textContent=want?'停止':'开始同传';btn.classList.toggle('stop',want)}
+async function holdLock(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function releaseLock(){try{lock&&lock.release()}catch(e){}lock=null}
+btn.onclick=()=>{
+  if(!SR)return;
+  if(want){want=false;setBtn();try{rec&&rec.stop()}catch(e){}return}
+  if(!S.client){showSetup(true);return}
+  want=true;setBtn();status('打开麦克风…',true);
+  try{startRec();holdLock()}catch(e){want=false;setBtn();status('待命');say('没能开始听写，再点一次。')}
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&want&&!lock)holdLock()});
+
+$('typed').addEventListener('submit',e=>{e.preventDefault();const v=$('typedIn').value.trim();if(!v)return;$('typedIn').value='';stick=true;translate(addSeg(v))});
+$('clear').onclick=()=>{S.segs=[];feed.querySelectorAll('.seg:not(.live)').forEach(e=>e.remove());empty.hidden=!setup.hidden;say('')};
+$('copy').onclick=()=>{
+  const txt=S.segs.map(s=>`${s.ja}\n${s.zh}`).join('\n\n');
+  if(!txt){say('还没有内容可复制。');return}
+  navigator.clipboard.writeText(txt).then(()=>say('已复制全文（日文+中文）。'),()=>say('浏览器不让复制，请手动选中文字复制。'));
+};
+</script>
+</body>
+</html>
