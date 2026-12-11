@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="日中同传">
-<meta name="theme-color" content="#0b0d10">
+<meta name="theme-color" content="#fbfaf7">
 <title>日译中同声字幕</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,66 +16,67 @@
    PICTURE: the caption stage itself, big Chinese lines rising from the bottom
    COLOUR and TYPE: black stage, warm white captions, vermilion live light; Noto Sans SC / JP
    LAYOUT: top bar with one big start button, stage fills the screen, controls in one row below */
-:root{color-scheme:dark;--bg:#0b0d10;--panel:#14171c;--line:#252a32;--ink:#f5f1e8;--dim:#7f8793;--ja:#aab2bd;--red:#ff4a30;--ok:#37c983;--zs:46px}
+:root{color-scheme:light;--bg:#fbfaf7;--panel:#f2f0eb;--line:#e3e0d8;--ink:#141414;--dim:#80868d;--ja:#555b63;--pre:#a9adb3;--red:#e8412b;--ok:#1f9d63;--zs:46px}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;overflow:hidden}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid #ffb199;outline-offset:2px}
+:focus-visible{outline:2px solid #e8412b;outline-offset:2px}
 .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px max(3vw,14px);border-bottom:1px solid var(--line);background:var(--panel)}
 .brand{font-weight:700;font-size:20px;letter-spacing:.02em;margin-right:auto}
 .brand small{font-weight:500;color:var(--dim);font-size:14px;margin-left:8px}
 .pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);white-space:nowrap}
-.dot{width:10px;height:10px;border-radius:50%;background:#444b55}
-.on .dot{background:var(--red);box-shadow:0 0 0 0 rgba(255,74,48,.6);animation:pulse 1.4s infinite}
+.dot{width:10px;height:10px;border-radius:50%;background:#c5c8cc}
+.on .dot{background:var(--red);box-shadow:0 0 0 0 rgba(232,65,43,.5);animation:pulse 1.4s infinite}
 .on{color:var(--ink)}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,74,48,0)}100%{box-shadow:0 0 0 0 rgba(255,74,48,0)}}
 #go{min-height:48px;padding:0 26px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:17px}
-#go.stop{background:#2a2f37;color:var(--ink);border:1px solid #3a414b}
+#go.stop{background:#e6e3dc;color:var(--ink);border:1px solid #cfcac0}
 #go:disabled{opacity:.5;cursor:default}
-.stage{overflow-y:auto;padding:24px max(5vw,16px) 12px;scroll-behavior:smooth}
-.feed{display:flex;flex-direction:column;justify-content:flex-end;min-height:100%;max-width:1240px;margin:0 auto;gap:22px}
-.seg{transition:opacity .3s}
-.seg.old{opacity:.42}
+.stage{overflow-y:auto;padding:24px max(5vw,16px) 16vh;overflow-anchor:none;-webkit-overflow-scrolling:touch}
+.feed{position:relative;display:flex;flex-direction:column;max-width:1240px;margin:0 auto;gap:22px}
+.spacer{flex:none;height:0}
+.jumpwrap{position:sticky;bottom:0;height:0;display:flex;justify-content:flex-end;max-width:1240px;margin:0 auto}
+.jump{transform:translateY(-60px);min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #d6d2c8;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12);font-size:15px}
 .ja{font-family:"Noto Sans JP",sans-serif;color:var(--ja);font-size:clamp(14px,calc(var(--zs)*.4),26px);line-height:1.45}
-.zh{font-weight:700;font-size:clamp(22px,var(--zs),9vw);line-height:1.3;text-wrap:pretty}
-.zh.pre{color:var(--dim);font-weight:500}
+.zh{font-weight:700;font-size:clamp(22px,var(--zs),9vw);line-height:1.35;color:var(--ink);transition:color .25s}
+.zh.pre{color:var(--pre)}
+.live .ja{color:var(--pre)}
 .meta{font-size:13px;color:var(--dim);min-height:0}
-.meta.err{color:#ff9a8a}
+.meta.err{color:#c23a24}
 .hideja .ja{display:none}
-.live .ja::after{content:"";display:inline-block;width:.5em;height:1em;margin-left:3px;vertical-align:-2px;background:var(--red);animation:blink 1s steps(2) infinite}
 .live:not(.has) {display:none}
 @keyframes blink{50%{opacity:0}}
-.empty{margin:auto 0;max-width:640px;color:var(--dim);font-size:17px;padding:8vh 0}
+.empty{max-width:640px;color:var(--dim);font-size:17px;padding:8vh 0}
 .empty b{display:block;color:var(--ink);font-size:clamp(26px,4vw,40px);line-height:1.2;margin-bottom:14px;text-wrap:balance}
 .empty ol{padding-left:1.3em;margin:0}.empty li{margin:6px 0}
-.note{max-width:1240px;margin:0 auto 6px;font-size:14px;color:#ffc2b6}
+.note{max-width:1240px;margin:0 auto 6px;font-size:14px;color:#c23a24}
 .note:empty{display:none}
 .bar{border-top:1px solid var(--line);background:var(--panel);padding:10px max(3vw,14px)}
 .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .row label{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--ja);min-height:44px}
 input[type=range]{width:130px;accent-color:var(--red)}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
-.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #39404a;background:#1d2127;font-size:15px}
-.btn:hover{background:#262b33}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #d6d2c8;background:#fff;font-size:15px}
+.btn:hover{background:#f4f2ed}
 .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 details{margin-top:6px}
 summary{cursor:pointer;color:var(--ja);font-size:15px;min-height:36px;display:flex;align-items:center}
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;padding:8px 0 4px}
 .tools p{margin:0 0 6px;font-size:13px;color:var(--dim)}
-textarea,input[type=text]{width:100%;font-size:16px;background:#0f1216;border:1px solid #333a44;border-radius:10px;padding:10px 12px}
+textarea,input[type=text]{width:100%;font-size:16px;background:#fff;border:1px solid #d6d2c8;border-radius:10px;padding:10px 12px}
 textarea{min-height:76px;resize:vertical}
 .typed{display:flex;gap:8px}.typed input{flex:1}
 @media(max-width:600px){.brand small{display:none}.top{gap:10px}#go{flex:1}.sp{margin-left:0}.stage{padding-top:16px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-.setup{max-width:640px;margin:auto 0;padding:6vh 0;display:grid;gap:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.setup{max-width:640px;padding:6vh 0;display:grid;gap:14px}
 .setup h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.2;text-wrap:balance}
 .setup p{margin:0;color:var(--dim)}
 .setup .field{display:grid;gap:6px}
 .setup .field span{font-size:14px;color:var(--ja)}
 .models{display:flex;gap:10px;flex-wrap:wrap}
-.models label{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:0 14px;border:1px solid #39404a;border-radius:10px;background:#1d2127;font-size:15px}
+.models label{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:0 14px;border:1px solid #d6d2c8;border-radius:10px;background:#fff;font-size:15px}
 .models input{accent-color:var(--red);width:18px;height:18px}
 .go2{min-height:48px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:17px}
 .small{font-size:13px;color:var(--dim)}
@@ -106,7 +107,9 @@ textarea{min-height:76px;resize:vertical}
       <li>日语以小字实时出现，下方大字是中文译文。</li>
       <li>会议时把手机或 iPad 放在发言的人或扬声器旁边。</li></ol></div>
     <div class="seg live" id="live"><div class="ja"></div><div class="zh pre"></div></div>
+    <div class="spacer" id="spacer"></div>
   </div>
+  <div class="jumpwrap"><button class="jump" id="jump" hidden>↓ 回到最新</button></div>
 </main>
 <footer class="bar">
   <div class="note" id="note"></div>
@@ -137,7 +140,6 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const feed=$('feed'),stage=$('stage'),btn=$('go'),pill=$('pill'),pillTxt=$('pillTxt'),note=$('note'),liveEl=$('live'),empty=$('empty'),setup=$('setup');
 const size=$('size'),showJa=$('showJa'),fast=$('fast'),gloss=$('gloss');
 const S={segs:[],live:{ja:'',zh:''},client:null,model:'claude-haiku-5-5',pvPause:0};
-let stick=true;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 let saved={};try{saved=JSON.parse(LS.get('jz-m-set','{}'))}catch(e){}
@@ -149,13 +151,34 @@ if(saved.model){S.model=saved.model;const r=document.querySelector(`input[name=m
 function save(){LS.set('jz-m-set',JSON.stringify({size:+size.value,showJa:showJa.checked,fast:fast.checked,gloss:gloss.value,model:S.model}))}
 function applyView(){document.documentElement.style.setProperty('--zs',size.value+'px');feed.classList.toggle('hideja',!showJa.checked)}
 applyView();
-size.oninput=()=>{applyView();save();scroll()};
-showJa.onchange=()=>{applyView();save()};
+size.oninput=()=>{applyView();save();relayout()};
+showJa.onchange=()=>{applyView();save();relayout()};
 fast.onchange=save;gloss.onchange=save;
 const say=t=>{note.textContent=t||''};
 function status(t,on){pillTxt.textContent=t;pill.classList.toggle('on',!!on)}
-stage.addEventListener('scroll',()=>{stick=stage.scrollTop+stage.clientHeight>=stage.scrollHeight-60});
-function scroll(){if(stick)stage.scrollTop=stage.scrollHeight}
+// smooth follow: glide down as text grows; the page never gets shorter, so nothing jumps back
+const spacer=$('spacer'),jump=$('jump');
+let follow=true,userAt=0,maxH=0;
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+['wheel','touchstart','touchmove','pointerdown','keydown'].forEach(ev=>stage.addEventListener(ev,()=>{userAt=Date.now()},{passive:true}));
+stage.addEventListener('scroll',()=>{if(Date.now()-userAt<900){follow=stage.scrollTop+stage.clientHeight>=stage.scrollHeight-48;jump.hidden=follow}});
+jump.onclick=()=>{follow=true;jump.hidden=true};
+function layout(){
+  const h=spacer.offsetTop;
+  if(h>maxH)maxH=h;
+  spacer.style.height=(maxH-h)+'px';
+}
+function relayout(){maxH=0;spacer.style.height='0px';layout()}
+function tick(){
+  const goal=stage.scrollHeight-stage.clientHeight;
+  if(follow&&Date.now()-userAt>900&&stage.scrollTop<goal-1){
+    const d=goal-stage.scrollTop;
+    stage.scrollTop+=calm.matches?d:Math.max(1,Math.min(d*0.14,40));
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+const scroll=layout;
 
 // ---- key setup
 function makeClient(k){S.client=new Anthropic({apiKey:k,dangerouslyAllowBrowser:true,maxRetries:1})}
@@ -175,15 +198,21 @@ $('settings').onclick=()=>{showSetup(setup.hidden);if(!setup.hidden)$('key').pla
 function paint(seg){
   const [ja,zh,meta]=seg.el.children;
   ja.textContent=seg.ja;
-  zh.textContent=seg.zh||(seg.state==='wait'?'…':'');
-  zh.classList.toggle('pre',seg.state==='wait');
+  let txt,firm=false;
+  if(seg.state==='done'){txt=seg.zh;firm=true}
+  else if(seg.state==='stream'&&seg.zh.length>=(seg.pre||'').length){txt=seg.zh;firm=true}
+  else if(seg.state==='err'){txt=seg.zh||seg.pre||''}
+  else txt=seg.pre||seg.zh||'…';
+  zh.textContent=txt;
+  zh.classList.toggle('pre',!firm);
   meta.className='meta'+(seg.state==='err'?' err':'');
   meta.textContent=seg.state==='err'?seg.msg:'';
+  layout();
 }
 function paintLive(){
   liveEl.children[0].textContent=S.live.ja;
   liveEl.children[1].textContent=S.live.zh;
-  liveEl.classList.toggle('has',!!S.live.ja);
+  liveEl.classList.toggle('has',!!(S.live.ja||S.live.zh));
   if(S.live.ja){empty.hidden=true}
   scroll();
 }
@@ -194,8 +223,7 @@ function addSeg(ja){
   el.innerHTML='<div class="ja"></div><div class="zh"></div><div class="meta"></div>';
   seg.el=el;feed.insertBefore(el,liveEl);S.segs.push(seg);
   const shown=[...feed.querySelectorAll('.seg:not(.live)')];
-  shown.forEach((e,i)=>e.classList.toggle('old',i<shown.length-2));
-  if(shown.length>80)shown[0].remove();
+  if(shown.length>120){shown[0].remove();relayout()}
   return seg;
 }
 const RULES=`你是会议同声传译。把【待译】里的日语口语译成自然、简洁的简体中文字幕。
@@ -252,7 +280,7 @@ function wantPreview(){
 }
 async function preview(t){
   const ctl=new AbortController();pv=ctl;pvFor=t;
-  try{const z=await ask(t,null,x=>{if(!ctl.signal.aborted){S.live.zh=x;paintLive()}},ctl.signal);if(!ctl.signal.aborted){S.live.zh=z;paintLive()}}
+  try{const z=await ask(t,null,x=>{if(!ctl.signal.aborted&&x.length>=S.live.zh.length){S.live.zh=x;paintLive()}},ctl.signal);if(!ctl.signal.aborted){S.live.zh=z;paintLive()}}
   catch(e){if(!ctl.signal.aborted&&!(e&&e.refused))errText(e)}
   if(pv===ctl){pv=null;wantPreview()}
 }
@@ -262,7 +290,7 @@ function onFinal(text){
   if(pv){pv.abort();pv=null}
   clearTimeout(pvTimer);
   const seg=addSeg(t);
-  if(S.live.zh&&pvFor&&t.startsWith(pvFor.slice(0,4)))seg.zh=S.live.zh;
+  if(S.live.zh&&pvFor&&t.startsWith(pvFor.slice(0,4)))seg.pre=S.live.zh;
   S.live={ja:'',zh:''};pvFor='';paintLive();
   translate(seg);
 }
@@ -311,10 +339,11 @@ btn.onclick=()=>{
   want=true;setBtn();status('打开麦克风…',true);
   try{startRec();holdLock()}catch(e){want=false;setBtn();status('待命');say('没能开始听写，再点一次。')}
 };
+addEventListener('resize',()=>relayout());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&want&&!lock)holdLock()});
 
-$('typed').addEventListener('submit',e=>{e.preventDefault();const v=$('typedIn').value.trim();if(!v)return;$('typedIn').value='';stick=true;translate(addSeg(v))});
-$('clear').onclick=()=>{S.segs=[];feed.querySelectorAll('.seg:not(.live)').forEach(e=>e.remove());empty.hidden=!setup.hidden;say('')};
+$('typed').addEventListener('submit',e=>{e.preventDefault();const v=$('typedIn').value.trim();if(!v)return;$('typedIn').value='';follow=true;jump.hidden=true;translate(addSeg(v))});
+$('clear').onclick=()=>{S.segs=[];feed.querySelectorAll('.seg:not(.live)').forEach(e=>e.remove());relayout();empty.hidden=!setup.hidden;say('')};
 $('copy').onclick=()=>{
   const txt=S.segs.map(s=>`${s.ja}\n${s.zh}`).join('\n\n');
   if(!txt){say('还没有内容可复制。');return}
